@@ -1,16 +1,23 @@
 from django.shortcuts import render
 from django.shortcuts import render, redirect, HttpResponse
-from user.forms import CustomRegistrationForm, CreateGroupForm,AssignRoleForm
+from user.forms import CustomRegistrationForm, CreateGroupForm,AssignRoleForm,CustomPasswordChangeForm,CustomPasswordResetForm,CustomPasswordResetConfirmForm,EditProfileForm
 from django.contrib import messages
 from user.forms import LoginForm
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth import login, logout
-from django.contrib.auth.models import User, Group
+# from django.contrib.auth.models import User, Group
+from django.contrib.auth.models import Group
 from task.models import event,category
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Prefetch
 import datetime
+from django.contrib.auth.views import LoginView, PasswordChangeView, PasswordResetView, PasswordResetConfirmView
+from django.views.generic import TemplateView, UpdateView
+from django.urls import reverse_lazy
 
+
+from django.contrib.auth import get_user_model
+User = get_user_model()
 
 # Create your views here.
 def is_admin(user):
@@ -37,15 +44,26 @@ def sign_up(request):
             print("Form is not valid")
     return render(request, "user/register.html", {"form": form})
 
-def sign_in(request):
-    form = LoginForm()
-    if request.method == 'POST':
-        form = LoginForm(data=request.POST)
-        if form.is_valid():
-            user = form.get_user()
-            login(request, user)
-            return redirect('home')
-    return render(request, 'login.html', {'form': form})
+# def sign_in(request):
+#     form = LoginForm()
+#     if request.method == 'POST':
+#         form = LoginForm(data=request.POST)
+#         if form.is_valid():
+#             user = form.get_user()
+#             login(request, user)
+#             return redirect('home')
+#     return render(request, 'login.html', {'form': form})
+
+class Sign_in(LoginView):
+    form_class = LoginForm
+    template_name = 'login.html'
+    def get_success_url(self):
+        next_url = self.request.GET.get('next')
+        return next_url if next_url else super().get_success_url()
+
+
+
+
 
 
 def activate_user(request, user_id, token):
@@ -169,5 +187,83 @@ def employee_dashboard(request):
     }
 
     return render(request, "p.html",comtext)
+
+
+
+
+
+
+class ProfileView(TemplateView):
+    template_name = 'profile.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+
+        context['username'] = user.username
+        context['email'] = user.email
+        context['name'] = user.get_full_name()
+        context['p'] = user.phone_num
+        context['profile_image'] = user.profile_image
+
+        context['member_since'] = user.date_joined
+        context['last_login'] = user.last_login
+        return context
+
+
+class ChangePassword(PasswordChangeView):
+    template_name = 'password_change.html'
+    form_class = CustomPasswordChangeForm
+
+
+class CustomPasswordResetView(PasswordResetView):
+    form_class = CustomPasswordResetForm
+    template_name = 'reset_password.html'
+    success_url = reverse_lazy('sign-in')
+    html_email_template_name = 'reset_email.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['protocol'] = 'https' if self.request.is_secure() else 'http'
+        context['domain'] = self.request.get_host()
+        print(context)
+        return context
+
+    def form_valid(self, form):
+        messages.success(
+            self.request, 'A Reset email sent. Please check your email')
+        return super().form_valid(form)
+    
+
+
+class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    form_class = CustomPasswordResetConfirmForm
+    template_name = 'reset_password.html'
+    success_url = reverse_lazy('sign-in')
+
+    def form_valid(self, form):
+        messages.success(
+            self.request, 'Password reset successfully')
+        return super().form_valid(form)
+    
+
+
+
+class EditProfileView(UpdateView):
+    model = User
+    form_class = EditProfileForm
+    template_name = 'update_profile.html'
+    context_object_name = 'form'
+
+    def get_object(self):
+        return self.request.user
+
+    def form_valid(self, form):
+        form.save()
+        return redirect('pro')    
+
+
+
+
 
 

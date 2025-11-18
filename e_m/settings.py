@@ -13,8 +13,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 # python manage.py makemigrations
 # python manage.py migrate 
 #pip freeze > requirements.txt
-
-
+# git add .
+# git commit -m "Prepared for deployment"
+# git push
+# admin - 123qwe!@#
 import dj_database_url
 from pathlib import Path
 from decouple import config
@@ -36,7 +38,7 @@ CSRF_TRUSTED_ORIGINS =['https://*.onrender.com','http://127.0.0.1:8000']
 
 
 # Application definition
-
+AUTH_USER_MODEL = 'user.CustomUser'
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -88,25 +90,25 @@ WSGI_APPLICATION = 'e_m.wsgi.application'
 #     }
 # }
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.postgresql',
-#         'NAME': config('dNAME'),
-#         'USER':config('dUSER'),
-#         'PASSWORD':config('dPASSWORD'),
-#         'HOST':config('dHOST'),
-#         'PORT':config('dPORT')
-#     }
-# }
-
-
 DATABASES = {
-    'default': dj_database_url.config(
-        # Replace this value with your local database's connection string.
-        default='postgresql://dda_32jw_user:uTZvEilCfaOAikeMdqbIWLonlToX6qu0@dpg-d3da2lq4d50c73d7e5b0-a.oregon-postgres.render.com/dda_32jw',
-        conn_max_age=600
-    )
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': config('dNAME'),
+        'USER':config('dUSER'),
+        'PASSWORD':config('dPASSWORD'),
+        'HOST':config('dHOST'),
+        'PORT':config('dPORT')
+    }
 }
+
+
+# DATABASES = {
+#     'default': dj_database_url.config(
+#         # Replace this value with your local database's connection string.
+#         default='postgresql://dda_32jw_user:uTZvEilCfaOAikeMdqbIWLonlToX6qu0@dpg-d3da2lq4d50c73d7e5b0-a.oregon-postgres.render.com/dda_32jw',
+#         conn_max_age=600
+#     )
+# }
 
 
 
@@ -148,6 +150,7 @@ STATIC_URL = 'static/'
 STATIC_FILES_DIR=[
     BASE_DIR / 'static'
 ]
+BASE_DIR = Path(__file__).resolve().parent.parent
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
@@ -159,15 +162,28 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST =config('EMAIL_HOST')
+# EMAIL_USE_TLS = config('EMAIL_USE_TLS')
+# EMAIL_PORT =config('EMAIL_PORT')
+# EMAIL_HOST_USER =config('EMAIL_HOST_USER')
+# EMAIL_HOST_PASSWORD =config('EMAIL_HOST_PASSWORD')
+
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST =config('EMAIL_HOST')
-EMAIL_USE_TLS = config('EMAIL_USE_TLS')
-EMAIL_PORT =config('EMAIL_PORT')
-EMAIL_HOST_USER =config('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD =config('EMAIL_HOST_PASSWORD')
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_USE_TLS = True
+EMAIL_PORT = 587
+EMAIL_HOST_USER = 'ragiby65@gmail.com'
+EMAIL_HOST_PASSWORD = 'ozrufgagagdhlbgl' 
+
 
 
 FRONTEND_URL = 'http://127.0.0.1:8000'
+
+
+LOGIN_URL = '/sign-in/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
 
 
 
