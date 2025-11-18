@@ -90,25 +90,25 @@ WSGI_APPLICATION = 'e_m.wsgi.application'
 #     }
 # }
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config('dNAME'),
-        'USER':config('dUSER'),
-        'PASSWORD':config('dPASSWORD'),
-        'HOST':config('dHOST'),
-        'PORT':config('dPORT')
-    }
-}
-
-
 # DATABASES = {
-#     'default': dj_database_url.config(
-#         # Replace this value with your local database's connection string.
-#         default='postgresql://dda_32jw_user:uTZvEilCfaOAikeMdqbIWLonlToX6qu0@dpg-d3da2lq4d50c73d7e5b0-a.oregon-postgres.render.com/dda_32jw',
-#         conn_max_age=600
-#     )
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': config('dNAME'),
+#         'USER':config('dUSER'),
+#         'PASSWORD':config('dPASSWORD'),
+#         'HOST':config('dHOST'),
+#         'PORT':config('dPORT')
+#     }
 # }
+
+
+DATABASES = {
+    'default': dj_database_url.config(
+        # Replace this value with your local database's connection string.
+        default='postgresql://ass3_user:Uc4f4WeNClh3rsAHfMG2IpdMdx1yS2qX@dpg-d4e9s8qdbo4c73dcto80-a.oregon-postgres.render.com/ass3',
+        conn_max_age=600
+    )
+}
 
 
 
